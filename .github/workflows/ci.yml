@@ -1,0 +1,37 @@
+# CI for this repo. Deliberately local, not a caller of an org reusable
+# workflow (tkforgeworks/.github ci-typescript/ci-python/ci-flutter): those
+# are per-toolchain build/test pipelines, and nothing here builds. This job
+# lints what the repo ships, the skill text and the scripts that check it,
+# which no other repo needs. It is the same reasoning as tkforgeworks/.github's
+# own local ci.yml. Recorded in CLAUDE.md ("CI") so org-standards checks treat
+# it as an intended exception, not drift. (Issue #15.)
+#
+# Trigger envelope as in tkforgeworks/.github docs/ci-standards.md, minus
+# 'v*/main': this repo has no release branches; plugins version themselves.
+name: ci
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=warning
+
+      # `$0`, `$1`, ... in skill text are replaced by skill arguments on load.
+      - name: Check skill text for argument placeholders
+        run: scripts/check-skill-text.sh
