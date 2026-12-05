@@ -1,0 +1,15 @@
+{
+  "name": "game-assets",
+  "version": "0.1.0",
+  "description": "Retro Diffusion routing, authentication checks, and cost estimates for pixel-art game assets.",
+  "author": {
+    "name": "tkforgeworks"
+  },
+  "keywords": [
+    "game-assets",
+    "pixel-art",
+    "retro-diffusion",
+    "sprites",
+    "tilesets"
+  ]
+}
