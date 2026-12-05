@@ -18,7 +18,9 @@ Use these defaults unless the user has configured different values.
 
 - **Launcher command** defaults to `claude-rd`.
 - **Confirm before spending** on any single call estimated above 0.25 USD, or on any batch or
-  animation job regardless of price.
+  animation job regardless of price. One exception: a variant set (below) whose total is at or
+  below that threshold is pre-authorised; above it, confirm once for the whole set.
+- **Variant count** for a brief left to Claude defaults to 3.
 - **Asset output folder** defaults to the project's existing art or asset directory. Ask where
   to save if there is none.
 
@@ -73,6 +75,11 @@ costs a paid regeneration.
    without asking.
 4. **When the details were left to Claude**, list every detail Claude added (colours, gear,
    pose, facing, background) with the result, so the user can correct them without asking.
+5. **For a still image left to Claude, make a variant set** instead of a single image: a base
+   prompt plus small labelled tweaks, all on one seed, shown side by side so the user can pick
+   or combine. Read `references/variants.md` before writing the prompts. A brief with a style,
+   reference, palette or user-given details gets one targeted generation instead, and so do
+   animations, tilesets and edits.
 
 ## Pick a style or edit tool
 
@@ -126,6 +133,7 @@ Describe only the subject in prompts. Leave out rendering labels such as “pixe
    how the edit tools behave. Estimates and prompt-only calls stay on MCP.
 4. Otherwise, use `create_inference` for a single still. Use `start_inference_job` for batches
    and animations, then poll `get_inference_job` every 2–5 seconds until the job finishes.
+   A variant set is the exception: one `create_inference` call per variant, never `num_images`.
 5. Never resubmit a paid job after a lost response. If you have the `request_id`,
    use `get_inference_result` to recover results or refresh expired URLs. If the job submission
    response is lost before you get a `task_id`, use `list_inference_jobs` to find the job and
