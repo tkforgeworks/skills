@@ -29,6 +29,15 @@ Base URL: `https://api.retrodiffusion.ai`. The script handles all of these.
 `image_edit`, `input_image`, `prompt` and an optional `seed`), `balance_cost`, and
 `max_input_size` (256 px for `image_edit`). Check them there; don't guess field names.
 
+## Request quirks (observed 2026-12)
+
+- `/v2/inferences` **requires `num_images`**; the MCP tool defaults it to 1, REST answers
+  `422 field required` without it. `rd_rest.py infer` fills in 1 when the payload leaves it out.
+- `estimate_inference_cost` rejects styles that require `input_image` (for example
+  `rd_advanced_animation__rotate`) unless one is passed. The price depends on style and size,
+  not on the picture, so pass a blank transparent PNG of the target size as the placeholder.
+  That keeps the real sprite's base64 out of the conversation.
+
 ## Response shapes (observed 2026-12)
 
 - `image_edit` returns `outputImageUrl`, with no base64.

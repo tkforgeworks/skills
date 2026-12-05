@@ -17,7 +17,8 @@ Usage (run with `python3 -I`):
 In `infer`, "input_image" and "reference_images" hold file paths; the script
 encodes them. Every other field is passed through unchanged (prompt,
 prompt_style, width, height, num_images, remove_bg, seed, ...), using the same
-names as the MCP create_inference arguments.
+names as the MCP create_inference arguments. As in MCP, num_images defaults to 1
+when left out (REST itself requires it).
 
 Exit codes: 0 ok, 1 HTTP/API error, 2 usage or missing key, 3 job accepted but
 not finished when polling stopped (poll again with the printed task_id).
@@ -133,6 +134,8 @@ def main(argv):
         print("saved", save(resp, dst.rsplit(".png", 1)[0], single=dst))
     elif cmd == "infer" and len(argv) == 4:
         payload, prefix = json.loads(argv[2]), argv[3]
+        # REST requires num_images; the MCP tool defaults it to 1, so do the same.
+        payload.setdefault("num_images", 1)
         if "input_image" in payload:
             payload["input_image"] = b64(payload["input_image"])
         if "reference_images" in payload:
