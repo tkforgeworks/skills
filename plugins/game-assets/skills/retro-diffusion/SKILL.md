@@ -91,11 +91,18 @@ Describe only the subject in prompts. Leave out rendering labels such as “pixe
    accounting for charges already incurred in this workflow. Stop if funds are insufficient.
    State the price before submitting the call. Wait for an explicit yes if the configured
    confirmation rule applies.
-3. Use `create_inference` for a single still. Use `start_inference_job` for batches and
-   animations, then poll `get_inference_job` every 2–5 seconds until the job finishes.
-4. Never resubmit a paid job after a lost response. If you have the `request_id`,
+3. **A call that carries an image goes over REST, not MCP**, whenever there is a shell:
+   `input_image`, `reference_images`, and edit tools such as `image_edit`,
+   `background_remover`, `rotate` or `inpainting`. The MCP tools inline the image as base64
+   in the conversation. Run `python3 -I <this skill's base directory>/scripts/rd_rest.py`.
+   It reads the image files from disk and sends the key only as a header. Read
+   `references/rest-and-edit-notes.md` first, for the endpoints, the response shapes and
+   how the edit tools behave. Estimates and prompt-only calls stay on MCP.
+4. Otherwise, use `create_inference` for a single still. Use `start_inference_job` for batches
+   and animations, then poll `get_inference_job` every 2–5 seconds until the job finishes.
+5. Never resubmit a paid job after a lost response. If you have the `request_id`,
    use `get_inference_result` to recover results or refresh expired URLs. If the job submission
    response is lost before you get a `task_id`, use `list_inference_jobs` to find the job and
    resume polling. If you cannot identify the original job or recover its result, report that.
-5. Save the outputs in the project asset folder. Keep the style, prompt, and seed next to each
+6. Save the outputs in the project asset folder. Keep the style, prompt, and seed next to each
    generated asset in a companion file. Record the values used or returned by the server.
