@@ -24,6 +24,7 @@ plugins/<plugin-name>/
 - Skill names must not collide with Claude Code built-ins (e.g. `code-review`, `simplify`, `security-review`); prefer specific names like `java-review`.
 - `SKILL.md` frontmatter needs `name` and `description`. The `description` is what decides whether the skill triggers, so state concretely *when* to use it (trigger phrases, file types, task shapes). Keep the body focused; move long reference material into sibling files that the skill tells Claude to read when needed.
 - Function-hook plugins (UI mods like `context-usage`: `hooks/hooks.json` listing `"modules"`, a `register.tsx`, `types/index.d.ts`, `tests/*.test.ts`) only run in Claude Code, not Chat or Cowork. Run `claude plugin test plugins/<name>` for them. The `.claude-plugin/types/` folder and `tsconfig.json` that Claude Code writes when it loads one locally are gitignored.
+- **Skill text: never write `$` directly before a digit** in `SKILL.md` or `commands/*.md`. When a skill is invoked with arguments, Claude Code replaces `$0`, `$1`, ... with them, so `$0.25` loads as `<first word>.25` (issue #15). Write prices as `0.25 USD`. Files under `references/` are read verbatim and are not affected. CI enforces this with `scripts/check-skill-text.sh`.
 - Personal skills (tied to one person's accounts, watchlists, home setup, etc.) stay out of this repo. Skills here must not hard-code personal details (emails, local paths, private account IDs). Put per-user or per-org values in plugin options or clearly marked config sections.
 
 ## Commands
@@ -43,7 +44,14 @@ claude plugin eval plugins/<plugin-name>
 
 # Tag a release ({name}--v{version}); checks plugin.json and marketplace entry agree
 claude plugin tag plugins/<plugin-name>
+
+# The CI check, locally: fails on `$` before a digit in skill text
+scripts/check-skill-text.sh
 ```
+
+## CI
+
+`.github/workflows/ci.yml` is a **local workflow on purpose**, not a caller of an org reusable workflow in `tkforgeworks/.github`. The org's `ci-typescript`/`ci-python`/`ci-flutter` workflows build and test a toolchain, and nothing here builds. This job lints what the repo ships (skill text, shell scripts), which no other repo needs. It is the same reasoning as `tkforgeworks/.github`'s own local `ci.yml`. An org-standards check should treat this as an intended exception, not drift. The job is named `ci`, so a ruleset can require the `ci` check.
 
 ## Installing
 
