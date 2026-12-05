@@ -17,7 +17,7 @@ below omit that prefix.
 Use these defaults unless the user has configured different values.
 
 - **Launcher command** defaults to `claude-rd`.
-- **Confirm before spending** on any single call estimated above $0.25, or on any batch or
+- **Confirm before spending** on any single call estimated above 0.25 USD, or on any batch or
   animation job regardless of price.
 - **Asset output folder** defaults to the project's existing art or asset directory. Ask where
   to save if there is none.
@@ -58,9 +58,9 @@ when vendor guidance differs.
 
 | Tier | When to use it |
 | --- | --- |
-| RD Lite (`rd_lite__*`) | Default for still sprites, icons, items, and drafts. $0.05/image, about 6 seconds, 12–512 px, one reference, up to four outputs. |
-| RD Core (`rd_core__*`) | Busy scenes, two to nine references, `inventory_items` grids, img2img via `input_image`, or when Lite quality falls short. $0.10/image. |
-| RD Pro (`rd_pro__*`) | Only when the user asks for top quality or needs seamless tiling at generation time via `tile_x` or `tile_y`. $0.18/image. |
+| RD Lite (`rd_lite__*`) | Default for still sprites, icons, items, and drafts. 0.05 USD per image, about 6 seconds, 12–512 px, one reference, up to four outputs. |
+| RD Core (`rd_core__*`) | Busy scenes, two to nine references, `inventory_items` grids, img2img via `input_image`, or when Lite quality falls short. 0.10 USD per image. |
+| RD Pro (`rd_pro__*`) | Only when the user asks for top quality or needs seamless tiling at generation time via `tile_x` or `tile_y`. 0.18 USD per image. |
 
 - Use RD Fast, RD Plus, or regular animation styles only when the user names them.
 - Use `rd_tile__*` for tilesets and `rd_advanced_animation__*` to animate an existing sprite.
@@ -72,11 +72,11 @@ when vendor guidance differs.
   `list_available_styles` or `get_style_usage`.
 - Use `run_edit_tool` for edits to existing images. Use `image_edit` to add or remove content,
   `inpainting` for a region, `outpainting` to extend the image, and `seam_tiling` to fix seams.
-  Each costs $0.12. `background_remover` and `color_style_transfer` cost $0.01 each.
+  Each costs 0.12 USD. `background_remover` and `color_style_transfer` cost 0.01 USD each.
   `color_reducer`, `palette_converter`, `pixel_correction`, `k_centroid_downscale`, and `rotate`
-  cost $0.001 each.
-- Use `fix_pixel_art` to recover the native pixel grid. The standard engine costs $0.002 and
-  the neural engine costs $0.005.
+  cost 0.001 USD each.
+- Use `fix_pixel_art` to recover the native pixel grid. The standard engine costs 0.002 USD and
+  the neural engine costs 0.005 USD.
 
 Describe only the subject in prompts. Leave out rendering labels such as “pixel art” and
 “8-bit”. Leave `bypass_prompt_expansion` unset unless the user asks for it.
