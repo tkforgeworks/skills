@@ -50,11 +50,37 @@ Send one short message: “This session has no usable Retro Diffusion key. Relau
 Never call `authenticate`. Never suggest putting the key in a shell profile or pasting it.
 Never print, echo, or log the key value or pass it in a tool argument, prompt, file, or command line.
 
+## Clarify the brief
+
+Before writing the prompt for a new image, check whether the user said what it should look
+like. Colours, gear, pose and mood are design decisions for the user's game, and a wrong guess
+costs a paid regeneration.
+
+1. **Decide whether the request is clear.** It is clear when the user named a style or
+   reference, or described the subject's main visual traits (colours, outfit or gear, pose).
+   A subject plus a size or perspective is *not* clear. When it is clear, skip to the next
+   section without asking.
+2. **Otherwise ask one question with three options**, in one `AskUserQuestion` call (or one
+   short message where that tool isn't available). Don't ask one question per detail, and
+   don't follow up with a second question.
+   - **"I'll share a reference or example"**: existing art from the game, a reference image,
+     a palette, or an earlier asset or seed. A reference image becomes `reference_images`
+     (RD Lite takes one; RD Core takes up to nine), a palette becomes `input_palette`, and an
+     earlier asset becomes the seed, or the `input_image` for img2img on RD Core.
+   - **"I'll describe the details"**: the user sets colours, gear, pose and facing, or mood.
+   - **"Leave it to you"**: Claude chooses the details.
+3. **In a non-interactive or scheduled run**, with no one to answer, take "Leave it to you"
+   without asking.
+4. **When the details were left to Claude**, list every detail Claude added (colours, gear,
+   pose, facing, background) with the result, so the user can correct them without asking.
+
 ## Pick a style or edit tool
 
 After preflight, use the MCP server instructions and `pixel-art:pixel-art` for tool parameters,
-style limits, polling, and result recovery. Follow the preflight, tier, and cost rules here
-when vendor guidance differs.
+style limits, polling, and result recovery. Follow the preflight, clarify, tier, and cost rules
+here when vendor guidance differs. In particular, the vendor advice to describe the subject
+"richly and concretely" applies only after the brief is clarified: don't invent details
+the user would want to choose.
 
 | Tier | When to use it |
 | --- | --- |
