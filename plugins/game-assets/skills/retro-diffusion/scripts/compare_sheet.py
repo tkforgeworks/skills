@@ -8,10 +8,15 @@ read, never changed. Runs locally and costs nothing.
 Usage (run with `python3 -I`):
   compare_sheet.py <sheet.png> <img_a.png> "<label a>" [<img_b.png> "<label b>" ...]
                    [--scale N]   (default 4)
+                   [--open]      open the sheet in the default image viewer
 
-Exit codes: 0 ok, 2 usage or unreadable input, 3 Pillow is not installed
-(show the images on their own instead).
+Always prints the sheet's absolute path, the fallback when no viewer opens.
+
+Exit codes: 0 ok (also when no viewer could be opened), 2 usage or unreadable
+input, 3 Pillow is not installed (show the images on their own instead).
 """
+import os
+import subprocess
 import sys
 
 try:
@@ -52,8 +57,38 @@ def wrap(draw, text, fnt, width):
     return lines + [line] if line else lines
 
 
+def open_viewer(path):
+    """Open path in the desktop's default viewer without waiting; False if there is none."""
+    if sys.platform.startswith("win"):
+        try:
+            os.startfile(path)  # noqa: S606 - Windows only
+            return True
+        except OSError:
+            return False
+    if sys.platform == "darwin":
+        cmd = ["open", path]
+    elif os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
+        cmd = ["xdg-open", path]
+    else:
+        return False
+    try:
+        subprocess.Popen(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return True
+    except OSError:
+        return False
+
+
 def main(argv):
     scale = 4
+    want_open = "--open" in argv
+    if want_open:
+        argv.remove("--open")
     if "--scale" in argv:
         i = argv.index("--scale")
         try:
@@ -95,7 +130,13 @@ def main(argv):
             y += LINE
 
     sheet.save(out)
-    print(f"{out}: {len(tiles)} variants at {scale}x, {sheet.width}x{sheet.height} px")
+    path = os.path.abspath(out)
+    print(f"{path}: {len(tiles)} tile(s) at {scale}x, {sheet.width}x{sheet.height} px")
+    if want_open:
+        if open_viewer(path):
+            print("opened in the default image viewer")
+        else:
+            print(f"no image viewer available here; open {path} yourself")
 
 
 if __name__ == "__main__":

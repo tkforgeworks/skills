@@ -19,9 +19,9 @@ generation), and not for animations, tilesets or edits (their usual flow).
 
 ## 2. Check cost, then generate
 
-1. Plan the filenames `<name>_a.png`, `<name>_b.png`, `<name>_c.png` in the asset folder.
-   Never overwrite: if any exists, ask for another name, or in a non-interactive run add a
-   number (`<name>-2_a.png`).
+1. Plan the filenames `<name>_a.png`, `<name>_b.png`, `<name>_c.png` and `<name>_compare.png`
+   in `<asset folder>/wip/`. Create `wip/` if needed. Never overwrite: if any exists, ask for
+   another name, or in a non-interactive run add a number (`<name>-2_a.png`).
 2. Estimate one image with `estimate_inference_cost` and multiply by the variant count.
    Compare the **total** with the balance. At or below the confirmation threshold the set is
    pre-authorised: state the total and go. Above it (for example three RD Core images at
@@ -37,36 +37,49 @@ generation), and not for animations, tilesets or edits (their usual flow).
 
 ## 3. Show the set
 
-Build a comparison sheet at no cost, outside the asset folder (scratchpad or a temp
-directory). The originals stay at their native size.
+Build a comparison sheet at no cost, in `wip/` next to the variants, and open it for the
+user. The originals stay at their native size.
 
 ```sh
-python3 -I <this skill's base directory>/scripts/compare_sheet.py <sheet.png> \
-  <name>_a.png "A: base" <name>_b.png "B: sword raised" <name>_c.png "C: red cape"
+python3 -I <this skill's base directory>/scripts/compare_sheet.py --open wip/<name>_compare.png \
+  wip/<name>_a.png "A: base" wip/<name>_b.png "B: sword raised" wip/<name>_c.png "C: red cape"
 ```
 
-It scales each image 4× with nearest-neighbour on a neutral grey background and labels each
-tile. Exit code 3 means Pillow isn't installed. Then, as in clients without a shell, show
-the images on their own, each with its label.
+It scales each image 4× with nearest-neighbour on a neutral grey background, labels each tile,
+prints the sheet's absolute path, and with `--open` opens it in the default image viewer. If
+it reports that no viewer is available, the path is the fallback. Exit code 3 means Pillow
+isn't installed. Then, as in clients without a shell, show the images on their own, each with
+its label.
 
-Send one message with the sheet (or the images), the details all variants share, how each one
-differs, and the total cost.
+**Reading the sheet with Read shows it to Claude only, not to the user.** Use Read just to
+check the sheet yourself. Then, before the question, send one message with:
+
+- the sheet's absolute path, and whether it opened in the viewer
+- the details all variants share, and each variant's letter and tweak
+- the total cost
+- a note that everything is in `wip/` until the user picks
 
 ## 4. Ask one question
 
-One `AskUserQuestion` call (or one short message) with three options:
+One `AskUserQuestion` call (or one short message) with three options. The question dialog can
+hide earlier messages, so the question text repeats the sheet path and each letter's tweak.
 
-- **Pick A / B / C:** that variant becomes the base for follow-ups such as directions or
-  animation.
+- **Pick A / B / C:** the user accepts that variant. Move it and its companion JSON from
+  `wip/` up into the asset folder as `<name>.png` and `<name>.json` (ask before overwriting).
+  The other variants and the sheet stay in `wip/` as examples. The accepted asset is the base
+  for follow-ups such as directions or animation, whose outputs go into `wip/` again.
 - **Combine:** the user says which parts to take from which variant. Run one `image_edit`
   (0.12 USD, a single call under the threshold) on the chosen base at **native size**, never on
   the enlarged sheet (`image_edit` takes at most 256 px). It goes over REST, per the image
   rule. Describe the part to bring in and what must stay the same, e.g. "add the raised
   sword from the other version; keep the exact pose, colours and shading". Save it as
-  `<name>_combined.png` (numbered if it exists) with its companion JSON. A, B and C stay
-  unchanged.
+  `wip/<name>_combined.png` (numbered if it exists) with its companion JSON. Show it as a
+  before/after sheet, `wip/<name>_combined_compare.png`, of the base and the result, built and
+  opened with the same command. A, B and C stay unchanged.
+  It moves out of `wip/` once the user accepts it.
 - **Another round:** new tweaks starting from the user's favourite as the base prompt, on the
-  same seed. The same cost rules apply to the new set.
+  same seed, saved in `wip/` with a round number (`<name>-r2_a.png`). The same cost rules
+  apply to the new set.
 
-In a non-interactive run, skip the question and report all variants with their labels and
-companion files.
+In a non-interactive run, skip the question, move nothing out of `wip/`, and report all
+variants with their labels, the sheet path and the companion files.

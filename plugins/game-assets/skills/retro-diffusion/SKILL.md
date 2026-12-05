@@ -22,7 +22,7 @@ Use these defaults unless the user has configured different values.
   below that threshold is pre-authorised; above it, confirm once for the whole set.
 - **Variant count** for a brief left to Claude defaults to 3.
 - **Asset output folder** defaults to the project's existing art or asset directory. Ask where
-  to save if there is none.
+  to save if there is none. New outputs go into its `wip/` subfolder until the user accepts them.
 
 ## Route the request
 
@@ -116,8 +116,8 @@ Describe only the subject in prompts. Leave out rendering labels such as “pixe
 
 ## Check cost, then run
 
-1. Resolve the output folder and check any planned filenames before spending. Ask before
-   overwriting an existing file.
+1. Resolve the output folder and check any planned filenames in its `wip/` subfolder before
+   spending. Ask before overwriting an existing file.
 2. Before each paid call, use the free `estimate_inference_cost` for generation or
    `estimate_edit_tool_cost` for edits. For `fix_pixel_art`, use the engine price above if the
    edit estimator does not support that tool. Compare the price with the balance from preflight,
@@ -138,5 +138,12 @@ Describe only the subject in prompts. Leave out rendering labels such as “pixe
    use `get_inference_result` to recover results or refresh expired URLs. If the job submission
    response is lost before you get a `task_id`, use `list_inference_jobs` to find the job and
    resume polling. If you cannot identify the original job or recover its result, report that.
-6. Save the outputs in the project asset folder. Keep the style, prompt, and seed next to each
-   generated asset in a companion file. Record the values used or returned by the server.
+6. Save every new output in `<asset folder>/wip/`: single generations, variants, comparison
+   sheets, combines, and follow-ups such as directions or animations. The folder marks them as
+   work in progress and examples, not final assets. Keep the style, prompt, and seed next to
+   each generated asset in a companion file. Record the values used or returned by the server.
+7. **Move an asset out of `wip/` only when the user accepts it**: they pick a variant, or say
+   to keep a result. Move the image and its companion file up into the asset folder, under the
+   name without a variant letter (`<name>.png`), and ask before overwriting. End each result
+   message by saying where it is and that it stays in `wip/` until accepted. Non-interactive
+   runs never move anything; report what is in `wip/`.
