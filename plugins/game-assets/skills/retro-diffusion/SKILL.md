@@ -97,7 +97,9 @@ the user would want to choose.
 
 - Use RD Fast, RD Plus, or regular animation styles only when the user names them.
 - Use `rd_tile__*` for tilesets and `rd_advanced_animation__*` to animate an existing sprite.
-  The `rd_advanced_animation__rotate` style produces eight directions.
+  The `rd_advanced_animation__rotate` style produces eight directions. If an animation job
+  fails with a 503 provider error, read "Animation provider failures" in
+  `references/rest-and-edit-notes.md` and stop; don't resubmit.
 - Core and Lite style suffixes include `default`, `painterly`, `simple`, `fantasy`, `horror`,
   `scifi`, `isometric`, `topdown`, `platformer`, `dungeon_map`, `spritesheet`,
   `hexagonal_tiles`, `fps_weapon`, `typography`, and `ui_panel`; Core also has
