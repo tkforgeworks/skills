@@ -31,8 +31,9 @@ Base URL: `https://api.retrodiffusion.ai`. The script handles all of these.
 
 ## Request quirks (observed 2026-12)
 
-- `/v2/inferences` **requires `num_images`**; the MCP tool defaults it to 1, REST answers
-  `422 field required` without it. `rd_rest.py infer` fills in 1 when the payload leaves it out.
+- `/v2/inferences` **requires `num_images`**, including with `"check_cost": true`; the MCP
+  tools default it to 1, REST answers `422 field required` without it. Use 1 for animations.
+  `rd_rest.py infer` fills in 1 when the payload leaves it out.
 - `estimate_inference_cost` rejects styles that require `input_image` (for example
   `rd_advanced_animation__rotate`) unless one is passed. The price depends on style and size,
   not on the picture, so pass a blank transparent PNG of the target size as the placeholder.
@@ -53,6 +54,24 @@ If a POST times out or the connection drops, the job may already be accepted and
 Never resubmit straight away. Call `list_inference_jobs` (MCP) to find a generation and poll
 it, and compare `get_balance` with the balance before the call. Edit-tool calls have no job ID,
 so if the balance shows the charge, ask the user before you run the edit again.
+
+## Animation provider failures (observed 2026-12)
+
+An `rd_advanced_animation__*` job can be accepted and then fail a few seconds later with
+`503 provider_quota_exhausted` ("Animation generation is temporarily unavailable"). That
+code is not in the API guide; the nearest documented one is `provider_busy`. Both mean the
+upstream animation provider has no capacity. The account, the key and the request are fine.
+`rd_advanced_animation__rotate` has no fallback provider, so it is hit most often.
+
+- Each failed job is refunded. Confirm with `get_balance` against the balance from
+  preflight, and use `list_inference_jobs` to show the failed tasks.
+- Stop after the failure. Tell the user it is a provider outage and offer to retry later.
+  Never loop, and never change the parameters to "fix" it.
+- Don't use `GET /v2/status` to decide whether animations work. It reported animations as
+  "ok" throughout an outage in which every job failed.
+- For 8 directions of a simple object, the `rotate` edit tool plus local turns and mirrors
+  (below) does not depend on the animation provider. It does not redraw a character from
+  new angles, so it is no substitute for character views.
 
 ## Edit-tool behaviour seen in practice
 
